@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAYBIT MEMORY TERMINAL // 共有ワード図鑑</title>
+  <style>
+    :root {
+      --bg: #080a12;
+      --panel: #101424;
+      --panel-2: #151b30;
+      --border: #243054;
+      --cyan: #00f0ff;
+      --violet: #b84dff;
+      --pink: #ff3e9d;
+      --gold: #ffd166;
+      --text: #e6f0ff;
+      --muted: #7f90b8;
+      --locked: #4a5575;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 15%, rgba(184, 77, 255, 0.14), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    header {
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(16, 20, 36, 0.96), rgba(21, 27, 48, 0.92));
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink));
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 4px 0 6px;
+      font-size: clamp(20px, 4vw, 28px);
+      letter-spacing: 0.04em;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      color: #061018;
+      background: linear-gradient(90deg, var(--cyan), #72f7ff);
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, input[type="text"] {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(0, 240, 255, 0.18);
+    }
+
+    .user-select {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .btn {
+      background: var(--panel-2);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn:hover {
+      background: rgba(0, 240, 255, 0.14);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .stat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .stat-value.cyan { color: var(--cyan); }
+    .stat-value.violet { color: var(--violet); }
+    .stat-value.gold { color: var(--gold); }
+
+    .progress-wrap {
+      margin-top: 14px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: #0b0f1d;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+      transition: width 0.35s ease;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-free {
+      background: rgba(0, 240, 255, 0.16);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+    }
+
+    .badge-gacha {
+      background: rgba(184, 77, 255, 0.18);
+      color: #dfb2ff;
+      border: 1px solid rgba(184, 77, 255, 0.5);
+    }
+
+    .badge-comp {
+      background: rgba(255, 209, 102, 0.2);
+      color: var(--gold);
+      border: 1px solid rgba(255, 209, 102, 0.6);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-btn {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      color: var(--text);
+      border-color: var(--violet);
+      background: rgba(184, 77, 255, 0.24);
+    }
+
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 10px;
+    }
+
+    .word-card {
+      border-radius: 10px;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .word-card.unlocked {
+      cursor: pointer;
+      border-color: rgba(0, 240, 255, 0.38);
+    }
+
+    .word-card.unlocked:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+      box-shadow: 0 4px 16px rgba(0, 240, 255, 0.16);
+    }
+
+    .word-card.free-card {
+      cursor: pointer;
+      border-color: rgba(184, 77, 255, 0.42);
+    }
+
+    .word-card.free-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--violet);
+      box-shadow: 0 4px 16px rgba(184, 77, 255, 0.2);
+    }
+
+    .word-card.locked {
+      background: rgba(12, 15, 27, 0.72);
+      border-style: dashed;
+      border-color: #232b45;
+      color: var(--locked);
+    }
+
+    .word-main {
+      font-size: 15px;
+      font-weight: 800;
+      word-break: break-all;
+    }
+
+    .word-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .alias-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #c2d4ff;
+      font-size: 11px;
+    }
+
+    .copy-hint {
+      font-size: 10px;
+      color: var(--cyan);
+      opacity: 0.78;
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rank-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .rank-item:hover {
+      border-color: var(--cyan);
+      background: #1a223b;
+    }
+
+    .rank-num {
+      width: 36px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    .rank-item.top1 .rank-num { color: var(--gold); }
+    .rank-item.top2 .rank-num { color: #d8e4ff; }
+    .rank-item.top3 .rank-num { color: #ff9f68; }
+
+    .rank-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rank-name {
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rank-bar {
+      height: 6px;
+      background: #0a0e1a;
+      border-radius: 999px;
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet));
+    }
+
+    .rank-score {
+      text-align: right;
+      font-weight: 800;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(8, 12, 24, 0.95);
+      color: var(--cyan);
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.35);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none; }
+
+    .empty-msg {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-sub">DOUBLEPUNK CITY // NORTH SECTOR SAPPORO</div>
+      <h1>RAYBIT MEMORY TERMINAL</h1>
+      <div class="meta-row">
+        <span id="metaUpdated">同期時刻: 読み込み中...</span>
+        <span id="metaCounts">ワード総数: -</span>
+        <span>※ 解放済みワードをクリックでコピー → チャットに貼るだけ！</span>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabArchive" onclick="switchTab('archive')">個人図鑑 / ARCHIVE</button>
+      <button class="tab-btn" id="tabRanking" onclick="switchTab('ranking')">ランキング＆全体解析 / RANKING</button>
+    </div>
+
+    <div id="loadingBox" class="panel empty-msg">データを受信中...</div>
+
+    <!-- 個人図鑑ビュー -->
+    <div id="viewArchive" class="hidden">
+      <div class="panel">
+        <div class="controls-row">
+          <select id="userSelect" class="user-select"></select>
+          <button class="btn" id="copyUrlBtn">この人の図鑑URLをコピー</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">UNLOCKED / 発掘数</div>
+            <div class="stat-value cyan" id="statOwned">0 / 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">PROGRESS / 解析率</div>
+            <div class="stat-value violet" id="statRate">0.0%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">RANK / 順位</div>
+            <div class="stat-value gold" id="statRank">-</div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="userProgressFill"></div></div>
+        </div>
+      </div>
+
+      <!-- 基本セット -->
+      <div class="panel" id="freeSection">
+        <div class="section-head">
+          <div class="section-title">
+            基本セット <span class="badge badge-free">FREE / 全員解放済み</span>
+          </div>
+          <span style="font-size:12px; color:var(--muted);">ガチャ不要で最初から全員使えます</span>
+        </div>
+        <div class="word-grid" id="freeGrid"></div>
+      </div>
+
+      <!-- ガチャ発掘ワード -->
+      <div class="panel">
+        <div class="section-head">
+          <div class="section-title">
+            発掘ワード図鑑 <span class="badge badge-gacha">GACHA UNLOCK</span>
+          </div>
+          <div class="filter-group">
+            <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">すべて</button>
+            <button class="filter-btn" data-filter="owned" onclick="setFilter('owned')">解放済み</button>
+            <button class="filter-btn" data-filter="locked" onclick="setFilter('locked')">未発見</button>
+            <input type="text" id="searchInput" placeholder="解放済みワード検索..." style="padding:6px 10px; font-size:12px; width:165px;" />
+          </div>
+        </div>
+        <div class="word-grid" id="gachaGrid"></div>
+      </div>
+    </div>
+
+    <!-- ランキングビュー -->
+    <div id="viewRanking" class="hidden">
+      <div class="panel">
+        <div class="section-head">
+          <div class="section-title">サポーロ全体解析率</div>
+          <span id="worldUndiscovered" style="font-size:13px; color:var(--cyan); font-weight:700;"></span>
+        </div>
+        <div class="stats-grid" style="margin-top:0;">
+          <div class="stat-box">
+            <div class="stat-label">WORLD DISCOVERED / 全員発見済み</div>
+            <div class="stat-value cyan" id="worldCount">0 / 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">WORLD RATE / 全体解析率</div>
+            <div class="stat-value violet" id="worldRate">0.0%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">EXPLORERS / 参加リスナー数</div>
+            <div class="stat-value gold" id="worldUsers">0人</div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="worldProgressFill"></div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-head">
+          <div class="section-title">発掘ランキング（クリックでその人の図鑑へ）</div>
+        </div>
+        <div class="rank-list" id="rankList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">コピーしました</div>
+
+  <script>
+    let appData = null;
+    let rankedUsers = [];
+    let currentUserId = null;
+    let currentFilter = 'all';
+    let toastTimer = null;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(label || `「${text}」をコピーしました`))
+          .catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(label || `「${text}」をコピーしました`);
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabArchive').classList.toggle('active', tab === 'archive');
+      document.getElementById('tabRanking').classList.toggle('active', tab === 'ranking');
+      document.getElementById('viewArchive').classList.toggle('hidden', tab !== 'archive');
+      document.getElementById('viewRanking').classList.toggle('hidden', tab !== 'ranking');
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === f);
+      });
+      renderGachaGrid();
+    }
+
+    function computeRankings() {
+      const gachaSet = new Set((appData.gachaWords || []).map(w => w.word));
+      const total = gachaSet.size;
+
+      const list = (appData.users || []).map(u => {
+        const ownedSet = new Set();
+        (u.words || []).forEach(w => {
+          if (gachaSet.has(w)) ownedSet.add(w);
+        });
+        return {
+          ...u,
+          ownedSet,
+          ownedCount: ownedSet.size,
+          rate: total > 0 ? (ownedSet.size / total) * 100 : 0
+        };
+      });
+
+      list.sort((a, b) => b.ownedCount - a.ownedCount || a.name.localeCompare(b.name, 'ja'));
+
+      let currentRank = 1;
+      list.forEach((u, idx) => {
+        if (idx > 0 && u.ownedCount < list[idx - 1].ownedCount) {
+          currentRank = idx + 1;
+        }
+        u.rank = currentRank;
+      });
+
+      rankedUsers = list;
+    }
+
+    function renderUserSelect() {
+      const sel = document.getElementById('userSelect');
+      const total = (appData.gachaWords || []).length;
+      sel.innerHTML = rankedUsers.map(u =>
+        `<option value="${escapeHtml(u.id)}">Rank.${u.rank} ${escapeHtml(u.name)} (${u.ownedCount}/${total})</option>`
+      ).join('');
+
+      if (rankedUsers.length === 0) {
+        sel.innerHTML = '<option value="">まだデータがありません</option>';
+        return;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const q = (params.get('u') || '').trim().toLowerCase();
+      let found = null;
+      if (q) {
+        found = rankedUsers.find(u =>
+          String(u.id).toLowerCase() === q || String(u.name).toLowerCase() === q
+        );
+      }
+
+      currentUserId = found ? found.id : rankedUsers[0].id;
+      sel.value = currentUserId;
+    }
+
+    function selectUser(userId, moveToArchive) {
+      currentUserId = userId;
+      document.getElementById('userSelect').value = userId;
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('u', userId);
+      window.history.replaceState({}, '', url);
+
+      renderCurrentUser();
+      if (moveToArchive) switchTab('archive');
+    }
+
+    function renderFreeGrid() {
+      const freeWords = appData.freeWords || [];
+      const sec = document.getElementById('freeSection');
+      const grid = document.getElementById('freeGrid');
+
+      if (freeWords.length === 0) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+
+      grid.innerHTML = freeWords.map(item => {
+        const aliasesHtml = (item.aliases || []).map(a =>
+          `<span class="alias-chip">${escapeHtml(a)}</span>`
+        ).join('');
+        return `
+          <div class="word-card free-card" data-copy="${escapeHtml(item.word)}">
+            <div class="word-main">${escapeHtml(item.word)}</div>
+            <div class="word-sub">
+              ${aliasesHtml ? `<span>別表記:</span>${aliasesHtml}` : '<span class="copy-hint">CLICK TO COPY</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCurrentUser() {
+      const user = rankedUsers.find(u => u.id === currentUserId);
+      const total = (appData.gachaWords || []).length;
+
+      if (!user) {
+        document.getElementById('statOwned').textContent = `0 / ${total}`;
+        document.getElementById('statRate').textContent = '0.0%';
+        document.getElementById('statRank').textContent = '-';
+        document.getElementById('userProgressFill').style.width = '0%';
+      } else {
+        document.getElementById('statOwned').textContent = `${user.ownedCount} / ${total}`;
+        document.getElementById('statRate').textContent = `${user.rate.toFixed(1)}%`;
+        document.getElementById('statRank').innerHTML =
+          `Rank.${user.rank}` + (user.ownedCount >= total && total > 0 ? ' <span class="badge badge-comp">COMP</span>' : '');
+        document.getElementById('userProgressFill').style.width = `${Math.min(100, user.rate)}%`;
+      }
+
+      renderGachaGrid();
+    }
+
+    function renderGachaGrid() {
+      const user = rankedUsers.find(u => u.id === currentUserId);
+      const ownedSet = user ? user.ownedSet : new Set();
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const gachaWords = appData.gachaWords || [];
+      const grid = document.getElementById('gachaGrid');
+
+      const cards = [];
+      gachaWords.forEach((item, idx) => {
+        const isOwned = ownedSet.has(item.word);
+        if (currentFilter === 'owned' && !isOwned) return;
+        if (currentFilter === 'locked' && isOwned) return;
+
+        if (query) {
+          if (!isOwned) return;
+          const matchMain = item.word.toLowerCase().includes(query);
+          const matchAlias = (item.aliases || []).some(a => a.toLowerCase().includes(query));
+          if (!matchMain && !matchAlias) return;
+        }
+
+        const num = String(idx + 1).padStart(3, '0');
+        if (isOwned) {
+          const aliasesHtml = (item.aliases || []).map(a =>
+            `<span class="alias-chip">${escapeHtml(a)}</span>`
+          ).join('');
+          cards.push(`
+            <div class="word-card unlocked" data-copy="${escapeHtml(item.word)}">
+              <div class="word-main">${escapeHtml(item.word)}</div>
+              <div class="word-sub">
+                <span>#${num}</span>
+                ${aliasesHtml ? aliasesHtml : '<span class="copy-hint">CLICK TO COPY</span>'}
+              </div>
+            </div>
+          `);
+        } else {
+          cards.push(`
+            <div class="word-card locked">
+              <div class="word-main">🔒 ？？？</div>
+              <div class="word-sub"><span>#${num}</span><span>${item.word.length}文字 / 未発見</span></div>
+            </div>
+          `);
+        }
+      });
+
+      grid.innerHTML = cards.length > 0
+        ? cards.join('')
+        : '<div class="empty-msg" style="grid-column:1/-1;">該当するワードがありません</div>';
+    }
+
+    function renderRanking() {
+      const gachaWords = appData.gachaWords || [];
+      const total = gachaWords.length;
+      const worldFound = new Set();
+
+      rankedUsers.forEach(u => u.ownedSet.forEach(w => worldFound.add(w)));
+
+      const worldRate = total > 0 ? (worldFound.size / total) * 100 : 0;
+      const remain = Math.max(0, total - worldFound.size);
+
+      document.getElementById('worldCount').textContent = `${worldFound.size} / ${total}`;
+      document.getElementById('worldRate').textContent = `${worldRate.toFixed(1)}%`;
+      document.getElementById('worldUsers').textContent = `${rankedUsers.length}人`;
+      document.getElementById('worldProgressFill').style.width = `${Math.min(100, worldRate)}%`;
+      document.getElementById('worldUndiscovered').textContent =
+        remain === 0 ? '★ 全ワード世界観測達成！' : `世界未発見ワード: 残り ${remain} 種`;
+
+      const listEl = document.getElementById('rankList');
+      listEl.innerHTML = rankedUsers.map(u => {
+        const topCls = u.rank === 1 ? 'top1' : (u.rank === 2 ? 'top2' : (u.rank === 3 ? 'top3' : ''));
+        const compBadge = (u.ownedCount >= total && total > 0) ? '<span class="badge badge-comp">COMPLETE</span>' : '';
+        return `
+          <div class="rank-item ${topCls}" onclick="selectUser('${escapeHtml(u.id)}', true)">
+            <div class="rank-num">#${u.rank}</div>
+            <div class="rank-info">
+              <div class="rank-name">${escapeHtml(u.name)} ${compBadge}</div>
+              <div class="rank-bar"><div class="rank-bar-fill" style="width:${Math.min(100, u.rate)}%"></div></div>
+            </div>
+            <div class="rank-score">${u.ownedCount} / ${total}<div style="font-size:11px; color:var(--muted);">${u.rate.toFixed(1)}%</div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('click', (e) => {
+      const card = e.target.closest('[data-copy]');
+      if (card) {
+        copyText(card.dataset.copy);
+      }
+    });
+
+    document.getElementById('userSelect').addEventListener('change', (e) => {
+      if (e.target.value) selectUser(e.target.value, false);
+    });
+
+    document.getElementById('searchInput').addEventListener('input', () => {
+      renderGachaGrid();
+    });
+
+    document.getElementById('copyUrlBtn').addEventListener('click', () => {
+      if (!currentUserId) return;
+      const shareUrl = `${window.location.origin}${window.location.pathname}?u=${encodeURIComponent(currentUserId)}`;
+      copyText(shareUrl, '図鑑URLをコピーしました！');
+    });
+
+    async function init() {
+      try {
+        const res = await fetch('./data.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        appData = await res.json();
+
+        document.getElementById('metaUpdated').textContent = `最終同期: ${appData.updatedAt || '-'}`;
+        document.getElementById('metaCounts').textContent =
+          `基本セット: ${(appData.freeWords || []).length}種 / 発掘対象: ${(appData.gachaWords || []).length}種`;
+
+        computeRankings();
+        renderUserSelect();
+        renderFreeGrid();
+        renderCurrentUser();
+        renderRanking();
+
+        document.getElementById('loadingBox').classList.add('hidden');
+        document.getElementById('viewArchive').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('loadingBox').innerHTML =
+          'まだデータが同期されていません。<br>Streamer.bot の「Raybit_Sync_Web」を1回実行して1分ほど待ってから再読み込みしてください。';
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
